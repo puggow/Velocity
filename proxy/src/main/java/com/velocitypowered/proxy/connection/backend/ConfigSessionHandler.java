@@ -149,8 +149,13 @@ public class ConfigSessionHandler implements MinecraftSessionHandler {
 
   @Override
   public boolean handle(KeepAlivePacket packet) {
+    MinecraftConnection client = serverConn.getPlayer().getConnection();
+    if (client.getState() == StateRegistry.PLAY) {
+      serverConn.ensureConnected().write(packet);
+      return true;
+    }
     serverConn.getPendingPings().put(packet.getRandomId(), System.nanoTime());
-    serverConn.getPlayer().getConnection().write(packet);
+    client.write(packet);
     return true;
   }
 
